@@ -180,12 +180,29 @@ T["项目根探测、配置归一化与重配置生命周期"] = function()
         break
       end
     end
-    vim.cmd('VVI18nInfo')
-    local info_buf = vim.api.nvim_get_current_buf()
-    local info_text = table.concat(vim.api.nvim_buf_get_lines(info_buf, 0, -1, false), '\n')
-    check('VVI18nInfo 打开窗口', vim.bo[info_buf].filetype == 'vv-i18n-info')
-    check('VVI18nInfo 含当前 key', info_text:find('app.hero.title', 1, true) ~= nil)
-    check('VVI18nInfo 含译文', info_text:find('Hero', 1, true) ~= nil and info_text:find('英雄', 1, true) ~= nil)
+    -- 查看与编辑是同一个浮窗：打开即可读到各语言译文，标题带当前 key
+    vim.cmd('VVI18nEdit')
+    local edit_buf = vim.api.nvim_get_current_buf()
+    local edit_lines = vim.api.nvim_buf_get_lines(edit_buf, 0, -1, false)
+    local edit_text = table.concat(edit_lines, '\n')
+    local edit_title, edit_footer = '', ''
+    for _, chunk in ipairs(vim.api.nvim_win_get_config(0).title or {}) do edit_title = edit_title .. chunk[1] end
+    for _, chunk in ipairs(vim.api.nvim_win_get_config(0).footer or {}) do edit_footer = edit_footer .. chunk[1] end
+    check('VVI18nEdit 打开窗口', vim.bo[edit_buf].filetype == 'vv-i18n-editor')
+    check('VVI18nEdit 标题含当前 key', edit_title:find('app.hero.title', 1, true) ~= nil, edit_title)
+    check('VVI18nEdit 含译文', edit_text:find('Hero', 1, true) ~= nil and edit_text:find('英雄', 1, true) ~= nil)
+    local value_cols = {}
+    for _, line in ipairs(edit_lines) do
+      local col = line:find('Hero', 1, true) or line:find('英雄', 1, true)
+      if col then value_cols[#value_cols + 1] = col end
+    end
+    check('VVI18nEdit 各语言译文列对齐', #value_cols == 2 and value_cols[1] == value_cols[2], vim.inspect(value_cols))
+    check('VVI18nEdit 页脚含复制与重载', edit_footer:find('gy Copy key', 1, true) ~= nil
+      and edit_footer:find('gr Reload', 1, true) ~= nil and edit_footer:find('q Close', 1, true) ~= nil, edit_footer)
+    vim.fn.setreg('+', '')
+    vim.api.nvim_feedkeys('gy', 'mx', false)
+    check('gy 复制当前 key', vim.fn.getreg('+') == 'app.hero.title', vim.fn.getreg('+'))
+    check('已无单独的预览命令', vim.fn.exists(':VVI18nInfo') == 0)
     pcall(vim.api.nvim_win_close, 0, true)
 
     -- S6 preferred_langs

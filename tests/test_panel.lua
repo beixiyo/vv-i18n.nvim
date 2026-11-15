@@ -229,7 +229,7 @@ T["编辑计划、写回预检与键面板窗口交互"] = function()
           ja_lnum = i
         end
       end
-      local value_col = lang_width + 3
+      local value_col = require('vv-i18n.editor.model').value_col(rows)
 
       check('缺失编辑器已打开', vim.bo[edit_buf].filetype == 'vv-i18n-editor')
       check('所有语言共用单窗口单光标', rows and #edit_lines == #rows and vim.api.nvim_get_current_win() == edit_win)
@@ -240,15 +240,23 @@ T["编辑计划、写回预检与键面板窗口交互"] = function()
       local footer = vim.api.nvim_win_get_config(edit_win).footer or {}
       local footer_text = ''
       for _, chunk in ipairs(footer) do footer_text = footer_text .. (chunk[1] or '') end
-      check('footer 使用快捷键符号', footer_text:find('Jump ↵', 1, true) ~= nil
-        and footer_text:find('Save ^s', 1, true) ~= nil
+      local key_hl
+      for _, chunk in ipairs(footer) do
+        if chunk[1] == '↵' then key_hl = chunk[2] end
+      end
+      check('footer 使用快捷键符号', footer_text:find('↵ Jump', 1, true) ~= nil
+        and footer_text:find('^s Save', 1, true) ~= nil
         and footer_text:find('<CR>', 1, true) == nil
-        and footer[3] and footer[3][2] == 'Special')
+        and key_hl == 'VVKeyHint', vim.inspect(footer))
 
       local editor_ns = vim.api.nvim_get_namespaces().vv_i18n_editor
       local marks = vim.api.nvim_buf_get_extmarks(edit_buf, editor_ns, { ja_lnum - 1, 0 }, { ja_lnum - 1, -1 },
         { details = true })
-      local label = marks[1] and marks[1][4].virt_text and marks[1][4].virt_text[1][1] or ''
+      -- 标签前有留白片段，整段虚拟文本拼起来看
+      local label = ''
+      for _, mark in ipairs(marks) do
+        for _, chunk in ipairs(mark[4].virt_text or {}) do label = label .. chunk[1] end
+      end
       check('语言标签使用 overlay 虚拟文本', label:find('ja-JP', 1, true) ~= nil
         and edit_lines[ja_lnum]:find('ja-JP', 1, true) == nil)
 

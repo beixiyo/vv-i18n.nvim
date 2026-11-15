@@ -334,8 +334,7 @@ Cursor-scoped commands accept either a translation call or a locale key definiti
 | `:VVI18nMissing` | Show only missing keys, grouped by missing language |
 | `:VVI18nReferences` | Open a foldable reference sidebar for the call or definition under the cursor |
 | `:VVI18nUnused` | Audit, copy, and delete potentially unused keys |
-| `:VVI18nEdit` | Edit all language values for the call or definition under the cursor |
-| `:VVI18nInfo` | Show every translation for the call or definition under the cursor |
+| `:VVI18nEdit` | Show every translation for the call or definition under the cursor and edit them in place |
 | `:VVI18nJump` | Jump to a locale definition |
 | `:VVI18nSetValue` | Quickly update one language |
 | `:VVI18nAddKey` | Add missing language values |

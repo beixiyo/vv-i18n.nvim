@@ -335,8 +335,7 @@ end
 | `:VVI18nMissing`                   | 仅缺失 key，按缺失语言分组     |
 | `:VVI18nReferences`                | 打开光标处调用或定义的引用侧栏 |
 | `:VVI18nUnused`                    | 潜在无用 key 核查/复制/删除面板 |
-| `:VVI18nEdit`                      | 光标处调用或定义的同步编辑浮窗 |
-| `:VVI18nInfo`                      | 光标处调用或定义的各语言译文   |
+| `:VVI18nEdit`                      | 光标处调用或定义的各语言译文，可直接同步编辑 |
 | `:VVI18nJump`                      | 跳到 locale 定义               |
 | `:VVI18nSetValue`                  | 改某语言值（单语言快速）       |
 | `:VVI18nAddKey`                    | 补缺失语言                     |

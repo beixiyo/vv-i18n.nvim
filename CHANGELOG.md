@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1 - 2026-11-15
+
+### Changed
+
+- 译文预览并入多语言编辑器：`:VVI18nEdit` 打开的浮窗既是预览也是编辑入口
+- 浮窗加背景遮罩，按键提示改用 `vv-utils.ui_window.key_hints`
+- 语言标签改用 `vv-utils.ui_rows.pad` 补齐，未翻译语言的警告底色只覆盖标签本身
+
+### Removed
+
+- `:VVI18nInfo` 与只读的译文预览浮窗：功能已由 `:VVI18nEdit` 覆盖
+- 高亮组 `VVI18nInfo*`；编辑器改用 `VVI18nEditorLang` / `LangPreferred` / `LangMissing` / `LangSkipped` / `Value`
+
 ## 0.3.0 - 2026-11-06
 
 ### Changed

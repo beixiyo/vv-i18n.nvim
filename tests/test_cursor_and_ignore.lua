@@ -125,11 +125,12 @@ T["定义光标解析与忽略规则贯穿索引、引用和命令"] = function(
       vim.inspect(hidden))
 
     move_to(definition_path, 'json', '"title"')
-    vim.cmd('VVI18nInfo')
-    local info_buf = vim.api.nvim_get_current_buf()
-    local info_text = table.concat(vim.api.nvim_buf_get_lines(info_buf, 0, -1, false), '\n')
-    check('定义 key 上可执行 VVI18nInfo', vim.bo[info_buf].filetype == 'vv-i18n-info'
-      and info_text:find('visible.title', 1, true) ~= nil)
+    vim.cmd('VVI18nEdit')
+    local edit_buf = vim.api.nvim_get_current_buf()
+    local edit_title = ''
+    for _, chunk in ipairs(vim.api.nvim_win_get_config(0).title or {}) do edit_title = edit_title .. chunk[1] end
+    check('定义 key 上可执行 VVI18nEdit', vim.bo[edit_buf].filetype == 'vv-i18n-editor'
+      and edit_title:find('visible.title', 1, true) ~= nil, edit_title)
     pcall(vim.api.nvim_win_close, 0, true)
 
     vim.api.nvim_set_current_buf(definition_buf)

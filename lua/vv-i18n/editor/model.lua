@@ -3,7 +3,10 @@ local writer = require('vv-i18n.writer')
 
 local M = {}
 
+local LEFT_PAD = 2 -- 语言标签与左边框之间的留白
 local LABEL_GAP = 3
+
+M.LEFT_PAD = LEFT_PAD
 
 function M.row_label(row)
   return row.label or row.lang
@@ -18,7 +21,7 @@ function M.lang_width(rows)
 end
 
 function M.value_col(rows)
-  return M.lang_width(rows) + LABEL_GAP
+  return LEFT_PAD + M.lang_width(rows) + LABEL_GAP
 end
 
 function M.to_edit_lines(rows, value_lines)

@@ -7,14 +7,6 @@ local function notify(message, level)
   vim.notify('[vv-i18n] ' .. message, level or vim.log.levels.INFO)
 end
 
-function M.info(plugin)
-  local result = plugin.resolve_cursor()
-  if not result.ok then return notify('光标处无 i18n 键：' .. (result.reason or '?'), vim.log.levels.WARN) end
-  require('vv-i18n.info').open(plugin, result.full_key, {
-    note = result.reason == 'no-binding' and '未找到翻译 hook 绑定，按字面量解析' or nil,
-  })
-end
-
 function M.jump(plugin)
   local result = plugin.resolve_cursor()
   if not result.ok then return notify('光标处无 i18n 键：' .. (result.reason or '?'), vim.log.levels.WARN) end
@@ -118,6 +110,7 @@ function M.edit_cursor(plugin)
   if not result.ok then return notify('光标处无 i18n 键：' .. (result.reason or '?'), vim.log.levels.WARN) end
   require('vv-i18n.editor').open(plugin, result.full_key, {
     target_win = vim.api.nvim_get_current_win(),
+    note = result.reason == 'no-binding' and '(literal key, no hook binding)' or nil,
     on_saved = function() plugin.reload() end,
   })
 end
