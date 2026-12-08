@@ -150,4 +150,27 @@ T['关闭或禁用配置后的排队事件不能重写选项'] = function()
   end)
 end
 
+T['项目无 i18n key 时不接管 conceal，且索引清空后归还'] = function()
+  prepare()
+  child.lua_func(function()
+    local empty_config = vim.tbl_deep_extend('force', {}, F.config, {
+      sources = {},
+      display = { enable = true, lang = 'en' },
+    })
+    F.plugin.setup(empty_config)
+    vim.wait(50)
+    F.expect(1, 'n', '清空 sources 后必须归还原本的 conceal 基线')
+
+    F.enter('b.ts', 'typescript')
+    F.expect(F.global[1], F.global[2], '无 key 项目进入匹配 buffer 不得写入 conceallevel=2')
+
+    local with_keys = vim.tbl_deep_extend('force', {}, F.config, {
+      display = { enable = true, lang = 'en' },
+    })
+    F.plugin.setup(with_keys)
+    vim.wait(50)
+    F.expect(2, 'nvic', '重新出现 key 后应恢复接管 conceal')
+  end)
+end
+
 return T

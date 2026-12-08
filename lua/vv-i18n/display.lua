@@ -201,11 +201,14 @@ end
 
 --- 重算所有窗口里已加载的匹配 buffer
 local function recompute_visible(plugin, config)
+  local has_keys = plugin.has_keys()
+  if not has_keys then restore_conceal() end
   local seen = {}
+
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     local b = vim.api.nvim_win_get_buf(win)
     if vim.api.nvim_buf_is_loaded(b) and ft_match(b, config.ft) then
-      set_conceal(win)
+      if has_keys then set_conceal(win) end
       if not seen[b] then
         seen[b] = true
         recompute(plugin, config, b)
@@ -229,7 +232,9 @@ function M.enable(plugin, config)
       if not enabled or not active then return end
       if active.plugin.refresh_if_stale and active.plugin.refresh_if_stale() then return end
       if not ft_match(args.buf, active.config.ft) then return end
-      if vim.api.nvim_get_current_buf() == args.buf then set_conceal(vim.api.nvim_get_current_win()) end
+      if active.plugin.has_keys() and vim.api.nvim_get_current_buf() == args.buf then
+        set_conceal(vim.api.nvim_get_current_win())
+      end
       ensure_computed(active.plugin, active.config, args.buf)
     end),
   })
